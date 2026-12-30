@@ -1,13 +1,10 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8">
-    <link rel="stylesheet" href="./style.css">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pen</title>
-  </head>
-  <body>
 
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>あの漫画広告。</title>
 <style>
 *{box-sizing:border-box}
 body{
@@ -26,7 +23,7 @@ h1{font-size:36px;margin:42px 0 8px}
 p{color:#aaa;font-size:14px}
 h2{font-size:17px;margin-top:32px}
 form{display:flex;gap:8px;margin:24px 0}
-input,select,button{
+input,button{
   font:inherit;
   border:0;
   border-radius:8px;
@@ -39,10 +36,18 @@ input{
   color:white;
 }
 button{cursor:pointer}
-select{
-  width:100%;
+.platforms{
+  display:flex;
+  gap:8px;
+}
+.platforms button{
+  flex:1;
   background:#292929;
-  color:white;
+  color:#999;
+}
+.platforms button.active{
+  background:#fff;
+  color:#161616;
 }
 .grid{
   display:grid;
@@ -71,11 +76,25 @@ footer{
   margin-top:36px;
 }
 </style>
-
+</head>
+<body>
 <main>
   <small>MANGA AD FINDER</small>
   <h1>あの漫画広告。</h1>
   <p>さっき見かけた、あの漫画を探す。</p>
+
+  <div class="platforms">
+    <button id="meta" class="active" type="button">
+      Meta広告
+    </button>
+    <button id="google" type="button">
+      Google広告
+    </button>
+  </div>
+
+  <p id="description">
+    Instagram・Facebookなどの広告を探す。
+  </p>
 
   <form id="manga-search">
     <input id="manga-keyword"
@@ -83,17 +102,11 @@ footer{
     <button type="submit">検索</button>
   </form>
 
-  <select id="manga-platform">
-    <option value="instagram">Instagram広告</option>
-    <option value="facebook">Facebook広告</option>
-  </select>
-
   <h2>漫画サービスから探す</h2>
-  <p>現在配信中の広告を探す。</p>
   <div class="grid" id="manga-services"></div>
 
   <footer>
-    あの漫画広告。 — Prototype 0.6
+    あの漫画広告。 — Prototype 0.7
   </footer>
 </main>
 
@@ -114,10 +127,18 @@ footer{
     "マンガワン"
   ];
 
-  const platform=
-    document.getElementById("manga-platform");
+  let platform="meta";
 
   function makeURL(name){
+    if(platform==="google"){
+      const url=new URL(
+        "https://adstransparency.google.com/"
+      );
+      url.searchParams.set("region","JP");
+      url.searchParams.set("query",name);
+      return url.toString();
+    }
+
     const url=new URL(
       "https://www.facebook.com/ads/library/"
     );
@@ -125,7 +146,6 @@ footer{
     url.searchParams.set("ad_type","all");
     url.searchParams.set("country","JP");
     url.searchParams.set("search_type","keyword_unordered");
-    url.searchParams.set("publisher_platforms[0]",platform.value);
     url.searchParams.set("q",name);
     return url.toString();
   }
@@ -149,7 +169,37 @@ footer{
     });
   }
 
-  platform.addEventListener("change",render);
+  function changePlatform(value){
+    platform=value;
+
+    document.getElementById("meta")
+      .classList.toggle("active",value==="meta");
+
+    document.getElementById("google")
+      .classList.toggle("active",value==="google");
+
+    document.getElementById("description")
+      .textContent=value==="meta"
+      ?"Instagram・Facebookなどの広告を探す。"
+      :"YouTube・Googleなどの広告主を探す。";
+
+    document.getElementById("manga-keyword")
+      .placeholder=value==="meta"
+      ?"作品名・キーワード"
+      :"広告主名・サービス名";
+
+    render();
+  }
+
+  document.getElementById("meta")
+    .addEventListener("click",()=>{
+      changePlatform("meta");
+    });
+
+  document.getElementById("google")
+    .addEventListener("click",()=>{
+      changePlatform("google");
+    });
 
   document.getElementById("manga-search")
     .addEventListener("submit",e=>{
@@ -157,6 +207,7 @@ footer{
       const word=document
         .getElementById("manga-keyword")
         .value.trim();
+
       if(word){
         window.open(makeURL(word),"_blank","noopener");
       }
@@ -165,7 +216,6 @@ footer{
   render();
 })();
 </script>
-
-    <script src="./script.js"></script>
-  </body>
+</body>
 </html>
+
