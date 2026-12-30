@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="./style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pen</title>
+  </head>
+  <body>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:#161616;
+  color:#fff;
+  font-family:system-ui,sans-serif;
+}
+main{
+  max-width:640px;
+  margin:auto;
+  padding:28px 20px;
+}
+small{color:#999;letter-spacing:2px}
+h1{font-size:36px;margin:42px 0 8px}
+p{color:#aaa;font-size:14px}
+h2{font-size:17px;margin-top:32px}
+form{display:flex;gap:8px;margin:24px 0}
+input,select,button{
+  font:inherit;
+  border:0;
+  border-radius:8px;
+  padding:14px;
+}
+input{
+  width:100%;
+  min-width:0;
+  background:#292929;
+  color:white;
+}
+button{cursor:pointer}
+select{
+  width:100%;
+  background:#292929;
+  color:white;
+}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+}
+.grid a{
+  display:block;
+  background:#292929;
+  color:white;
+  padding:22px 14px;
+  border-radius:10px;
+  text-decoration:none;
+  font-size:14px;
+}
+.grid span{
+  display:block;
+  color:#999;
+  font-size:11px;
+  margin-top:16px;
+}
+footer{
+  text-align:center;
+  color:#777;
+  font-size:11px;
+  margin-top:36px;
+}
+</style>
+
+<main>
+  <small>MANGA AD FINDER</small>
+  <h1>あの漫画広告。</h1>
+  <p>さっき見かけた、あの漫画を探す。</p>
+
+  <form id="manga-search">
+    <input id="manga-keyword"
+      placeholder="作品名・キーワード" required>
+    <button type="submit">検索</button>
+  </form>
+
+  <select id="manga-platform">
+    <option value="instagram">Instagram広告</option>
+    <option value="facebook">Facebook広告</option>
+  </select>
+
+  <h2>漫画サービスから探す</h2>
+  <p>現在配信中の広告を探す。</p>
+  <div class="grid" id="manga-services"></div>
+
+  <footer>
+    あの漫画広告。 — Prototype 0.6
+  </footer>
+</main>
+
+<script>
+(()=>{
+  const names=[
+    "コミックシーモア",
+    "めちゃコミック",
+    "Renta!",
+    "ピッコマ",
+    "LINEマンガ",
+    "まんが王国",
+    "ebookjapan",
+    "ブックライブ",
+    "コミックフェスタ",
+    "マンガBANG!",
+    "マンガボックス",
+    "マンガワン"
+  ];
+
+  const platform=
+    document.getElementById("manga-platform");
+
+  function makeURL(name){
+    const url=new URL(
+      "https://www.facebook.com/ads/library/"
+    );
+    url.searchParams.set("active_status","active");
+    url.searchParams.set("ad_type","all");
+    url.searchParams.set("country","JP");
+    url.searchParams.set("search_type","keyword_unordered");
+    url.searchParams.set("publisher_platforms[0]",platform.value);
+    url.searchParams.set("q",name);
+    return url.toString();
+  }
+
+  function render(){
+    const grid=
+      document.getElementById("manga-services");
+    grid.replaceChildren();
+
+    names.forEach(name=>{
+      const link=document.createElement("a");
+      link.href=makeURL(name);
+      link.target="_blank";
+      link.rel="noopener noreferrer";
+      link.textContent=name;
+
+      const label=document.createElement("span");
+      label.textContent="広告を探す ↗";
+      link.appendChild(label);
+      grid.appendChild(link);
+    });
+  }
+
+  platform.addEventListener("change",render);
+
+  document.getElementById("manga-search")
+    .addEventListener("submit",e=>{
+      e.preventDefault();
+      const word=document
+        .getElementById("manga-keyword")
+        .value.trim();
+      if(word){
+        window.open(makeURL(word),"_blank","noopener");
+      }
+    });
+
+  render();
+})();
+</script>
+
+    <script src="./script.js"></script>
+  </body>
+</html>
